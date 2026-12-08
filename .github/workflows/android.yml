@@ -2,6 +2,8 @@ name: Build Android (APK + AAB)
 on:
   push: { branches: [main] }
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +35,15 @@ jobs:
           path: |
             android/app/build/outputs/apk/**/*.apk
             android/app/build/outputs/bundle/release/*.aab
+      - name: Collect files
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/Scan-ENG.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/Scan-ENG.aab
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Scan ENG v1.0.${{ github.run_number }}
+          files: |
+            out/Scan-ENG.apk
+            out/Scan-ENG.aab
